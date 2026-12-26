@@ -1,0 +1,163 @@
+name: Live Sandbox E2E (Okta Integrator Org)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sso_protocol:
+        description: Enterprise Dashboard SSO protocol to test against Okta sandbox
+        type: choice
+        default: oidc
+        options:
+          - oidc
+          - saml
+      enable_oidc_idp:
+        description: Also provision the upstream 23Pass OIDC 3FA IdP in Okta
+        type: choice
+        default: "true"
+        options:
+          - "true"
+          - "false"
+      create_rbac_groups:
+        description: Also provision and destroy the 9 standard RBAC Okta groups
+        type: choice
+        default: "true"
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-live-okta-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  e2e-live-okta:
+    name: Okta Sandbox E2E
+    if: github.repository_owner == '23Step' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: e2e-sandbox
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Check e2e-sandbox Okta configuration
+        id: check_config
+        env:
+          OKTA_ORG_NAME: ${{ secrets.OKTA_ORG_NAME || vars.OKTA_ORG_NAME }}
+          OKTA_BASE_URL: ${{ secrets.OKTA_BASE_URL || vars.OKTA_BASE_URL }}
+          OKTA_API_TOKEN: ${{ secrets.OKTA_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OKTA_ORG_NAME}" ] || [ -z "${OKTA_BASE_URL}" ] || [ -z "${OKTA_API_TOKEN}" ]; then
+            {
+              echo "## Live Okta Sandbox E2E Skipped (Not Configured)"
+              echo ""
+              echo "Configure the following in the repository **\`e2e-sandbox\`** Environment (with required reviewers and \`main\`-only branch policy):"
+              echo ""
+              echo "- [ ] \`OKTA_ORG_NAME\` — Isolated Okta Integrator / Developer sandbox org subdomain (e.g. \`integrator-1234567\`)"
+              echo "- [ ] \`OKTA_BASE_URL\` — Okta sandbox base domain (e.g. \`okta.com\` or \`oktapreview.com\`)"
+              echo "- [ ] \`OKTA_API_TOKEN\` — Dedicated sandbox Okta API token (secret)"
+            } >> "${GITHUB_STEP_SUMMARY}"
+            echo "configured=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          echo "configured=true" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup Terraform
+        if: steps.check_config.outputs.configured == 'true'
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: "1.10.5"
+          terraform_wrapper: false
+
+      - name: Initialize ephemeral Okta E2E workspace
+        id: tf_init
+        if: steps.check_config.outputs.configured == 'true'
+        env:
+          MODULE_DIR: ${{ github.workspace }}
+          RUN_ID: ${{ github.run_id }}
+          SSO_PROTOCOL: ${{ inputs.sso_protocol }}
+          ENABLE_OIDC_IDP: ${{ inputs.enable_oidc_idp }}
+          CREATE_RBAC_GROUPS: ${{ inputs.create_rbac_groups }}
+          OKTA_ORG_NAME: ${{ secrets.OKTA_ORG_NAME || vars.OKTA_ORG_NAME }}
+          OKTA_BASE_URL: ${{ secrets.OKTA_BASE_URL || vars.OKTA_BASE_URL }}
+          OKTA_API_TOKEN: ${{ secrets.OKTA_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          TF_DIR="${RUNNER_TEMP}/e2e-live-okta"
+          mkdir -p "${TF_DIR}"
+
+          cat > "${TF_DIR}/main.tf" <<EOF
+          terraform {
+            required_version = ">= 1.6.0"
+            required_providers {
+              okta = {
+                source  = "okta/okta"
+                version = ">= 4.0.0, < 6.0.0"
+              }
+            }
+          }
+
+          provider "okta" {}
+
+          variable "idp_client_secret" {
+            type      = string
+            sensitive = true
+          }
+
+          module "pass23_e2e" {
+            source = "${MODULE_DIR}"
+
+            enable_okta_sso                 = true
+            sso_org_slug                    = "e2e-${RUN_ID}"
+            sso_label                       = "23Pass E2E (${RUN_ID})"
+            sso_protocol                    = "${SSO_PROTOCOL}"
+            sso_create_rbac_groups          = ${CREATE_RBAC_GROUPS}
+            sso_create_verify_bookmark_tile = true
+            sso_verify_bookmark_label       = "23Verify E2E (${RUN_ID})"
+            sso_create_vault_bookmark_tile  = true
+            sso_vault_bookmark_label        = "23Vault E2E (${RUN_ID})"
+
+            enable_okta_oidc_idp          = ${ENABLE_OIDC_IDP}
+            idp_name                      = "23Pass Verified 3FA E2E (${RUN_ID})"
+            idp_pass23_oidc_client_id     = "p23_e2e_${RUN_ID}"
+            idp_pass23_oidc_client_secret = var.idp_client_secret
+            idp_okta_org_url              = "https://${OKTA_ORG_NAME}.${OKTA_BASE_URL}"
+            idp_create_routing_rule       = false
+          }
+          EOF
+
+          cd "${TF_DIR}"
+          terraform init -input=false
+
+      - name: Apply ephemeral Okta resources and check zero drift
+        if: steps.check_config.outputs.configured == 'true' && steps.tf_init.outcome == 'success'
+        env:
+          OKTA_ORG_NAME: ${{ secrets.OKTA_ORG_NAME || vars.OKTA_ORG_NAME }}
+          OKTA_BASE_URL: ${{ secrets.OKTA_BASE_URL || vars.OKTA_BASE_URL }}
+          OKTA_API_TOKEN: ${{ secrets.OKTA_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}/e2e-live-okta"
+          export TF_VAR_idp_client_secret="e2e_sandbox_$(openssl rand -hex 16)"
+
+          terraform apply -auto-approve -input=false
+          terraform plan -detailed-exitcode -input=false
+
+      - name: Always destroy ephemeral Okta sandbox resources
+        if: always() && steps.check_config.outputs.configured == 'true' && steps.tf_init.outcome == 'success'
+        env:
+          OKTA_ORG_NAME: ${{ secrets.OKTA_ORG_NAME || vars.OKTA_ORG_NAME }}
+          OKTA_BASE_URL: ${{ secrets.OKTA_BASE_URL || vars.OKTA_BASE_URL }}
+          OKTA_API_TOKEN: ${{ secrets.OKTA_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}/e2e-live-okta"
+          export TF_VAR_idp_client_secret="e2e_sandbox_teardown"
+
+          terraform destroy -auto-approve -input=false

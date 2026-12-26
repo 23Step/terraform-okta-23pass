@@ -89,6 +89,12 @@ After applying, register `module.okta_oidc_idp.okta_callback_uri` (`https://<you
 - [`examples/okta-sso-only`](examples/okta-sso-only) — Enterprise Dashboard SSO (OIDC or SAML 2.0) with RBAC groups and bookmark tiles
 - [`examples/okta-oidc-idp-only`](examples/okta-oidc-idp-only) — Upstream 23Pass OIDC 3FA Identity Provider in Okta
 
+## Testing & CI Security
+
+- **Local unit & guardrail tests**: Run `terraform init -backend=false && terraform test` (or `tofu test`) to verify root toggles, OIDC & SAML 2.0 endpoints, all 9 RBAC groups, 23Verify/23Vault bookmark tiles, upstream 23Pass OIDC 3FA IdP endpoints, and anti-lockout `expect_failures` guardrails using inline mocked providers.
+- **Fork-safe CI (`.github/workflows/ci.yml`)**: Runs on `push` and `pull_request` with zero secrets, `permissions: { contents: read }`, `persist-credentials: false`, and SHA-pinned Actions across Terraform, TFLint, and OpenTofu.
+- **Maintainer-only live Okta sandbox E2E (`.github/workflows/e2e-live.yml`)**: Manual `workflow_dispatch`-only workflow restricted to `main` and the protected `e2e-sandbox` Environment (`OKTA_ORG_NAME`, `OKTA_BASE_URL`, `OKTA_API_TOKEN`), provisioning ephemeral `e2e-<run_id>` resources, verifying zero drift (`terraform plan -detailed-exitcode`), and always tearing down via `terraform destroy`.
+
 ## 23Step Official Terraform & OpenTofu Modules
 
 | Repository | Registry Source | Site Guard (Route Guard) | 3FA Login & Enterprise SSO |
