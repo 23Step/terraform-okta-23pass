@@ -4,7 +4,7 @@ terraform {
   required_providers {
     okta = {
       source  = "okta/okta"
-      version = ">= 4.0.0, < 6.0.0"
+      version = ">= 4.0.0, < 8.2.1"
     }
   }
 }
