@@ -4,6 +4,12 @@ All notable changes to `terraform-okta-23pass` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-29
+
+### Added
+
+- Expanded `modules/okta-sso` from 9 to all **15 canonical 23Pass RBAC v2 Okta groups** (`23pass-developers`, `23pass-identity-operators`, `23pass-auditors`, `23pass-billing-viewers`, `23pass-aml-admins`, and `23pass-aml-viewers` alongside the existing 9 groups).
+
 ## [1.0.0] - 2026-12-26
 
 ### Added

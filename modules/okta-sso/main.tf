@@ -15,25 +15,37 @@ locals {
   rbac_group_keys = [
     "23pass-owners",
     "23pass-admins",
+    "23pass-developers",
+    "23pass-identity-operators",
+    "23pass-auditors",
     "23pass-sso-admins",
     "23pass-billing-admins",
+    "23pass-billing-viewers",
     "23pass-members",
     "23pass-verify-admins",
     "23pass-verify-viewers",
     "23pass-vault-admins",
     "23pass-vault-viewers",
+    "23pass-aml-admins",
+    "23pass-aml-viewers",
   ]
 
   rbac_groups = {
-    "23pass-owners"         = "Full 23Pass, 23Verify, and 23Vault organisation owner access."
-    "23pass-admins"         = "23Pass organisation administrator access."
-    "23pass-sso-admins"     = "Manage Enterprise SSO, SCIM provisioning, and IdP security settings."
-    "23pass-billing-admins" = "Manage subscriptions, invoices, and ecosystem add-on tiers."
-    "23pass-members"        = "Standard 23Pass workspace member access."
-    "23pass-verify-admins"  = "Administer 23Verify helpdesk caller verification and identity checks."
-    "23pass-verify-viewers" = "Read-only auditor access to 23Verify verification logs and reports."
-    "23pass-vault-admins"   = "Administer 23Vault zero-knowledge document rooms and access policies."
-    "23pass-vault-viewers"  = "Read-only access to authorised 23Vault document rooms."
+    "23pass-owners"             = "Full 23Pass, 23Verify, and 23Vault organisation owner access."
+    "23pass-admins"             = "Full 23Pass product and team operations administrator access."
+    "23pass-developers"         = "Configure projects, Site Guard routes, SDK/API keys, Identity, Login/OIDC, and Identity Lab."
+    "23pass-identity-operators" = "Operate 23Pass Identity KYC verification sessions and webhook replays without secret key access."
+    "23pass-auditors"           = "Read-only compliance access to Audit Logs, Cyber Insurance packs, Monitor PDFs, and team roster."
+    "23pass-sso-admins"         = "Manage Enterprise SSO rollout, SAML certs, workspace login policy, OIDC apps, and non-privileged group mappings."
+    "23pass-billing-admins"     = "Manage subscriptions, payment methods, GST invoices, and ecosystem add-on tiers."
+    "23pass-billing-viewers"    = "Read-only visibility into subscriptions, monthly usage, GST cost estimates, and Partner Fleet billing."
+    "23pass-members"            = "Standard read-only 23Pass workspace member access (secret keys and PII redacted)."
+    "23pass-verify-admins"      = "Administer 23Verify helpdesk caller verification and identity checks."
+    "23pass-verify-viewers"     = "Read-only auditor access to 23Verify verification logs and reports."
+    "23pass-vault-admins"       = "Administer 23Vault zero-knowledge document rooms and access policies."
+    "23pass-vault-viewers"      = "Read-only access to authorised 23Vault document rooms."
+    "23pass-aml-admins"         = "Administer 23AML compliance checks, DVS workflows, and AUSTRAC reporting."
+    "23pass-aml-viewers"        = "Read-only auditor access to 23AML compliance cases and reports."
   }
 
   verify_rbac_keys = [

@@ -68,7 +68,7 @@ variable "hide_from_end_users" {
 variable "create_rbac_groups" {
   type        = bool
   default     = true
-  description = "Create all 9 standard 23Pass, 23Verify, and 23Vault RBAC Okta groups and assign them to the SSO app."
+  description = "Create all 15 canonical 23Pass, 23Verify, and 23Vault RBAC Okta groups and assign them to the SSO app."
 }
 
 variable "additional_group_ids" {

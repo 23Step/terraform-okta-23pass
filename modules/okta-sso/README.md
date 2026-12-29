@@ -1,6 +1,6 @@
 # Okta Enterprise Dashboard SSO — 23Pass, 23Verify & 23Vault
 
-Provisions an Okta **OIDC Web Application** (`okta_app_oauth`) or **SAML 2.0 Application** (`okta_app_saml`) wired to the exact **23Pass Dashboard SSO** endpoints (automatically inherited by linked **23Verify** and **23Vault** workspaces), creates and assigns all **9 standard RBAC Okta groups**, and optionally creates Okta dashboard bookmark tiles for **23Verify** and **23Vault**.
+Provisions an Okta **OIDC Web Application** (`okta_app_oauth`) or **SAML 2.0 Application** (`okta_app_saml`) wired to the exact **23Pass Dashboard SSO** endpoints (automatically inherited by linked **23Verify** and **23Vault** workspaces), creates and assigns all **15 canonical RBAC Okta groups**, and optionally creates Okta dashboard bookmark tiles for **23Verify** and **23Vault**.
 
 ## Exact 23Pass Endpoints Configured
 

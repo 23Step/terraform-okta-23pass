@@ -53,8 +53,8 @@ run "root_full_composition" {
   }
 
   assert {
-    condition     = length(output.okta_sso.rbac_group_ids) == 9
-    error_message = "All 9 standard 23Pass/23Verify/23Vault RBAC Okta groups must be created."
+    condition     = length(output.okta_sso.rbac_group_ids) == 15
+    error_message = "All 15 canonical 23Pass/23Verify/23Vault/23AML RBAC Okta groups must be created."
   }
 
   assert {
@@ -137,15 +137,21 @@ run "okta_sso_oidc_mode_rbac_and_bookmarks" {
     condition = toset(keys(okta_group.rbac)) == toset([
       "23pass-owners",
       "23pass-admins",
+      "23pass-developers",
+      "23pass-identity-operators",
+      "23pass-auditors",
       "23pass-sso-admins",
       "23pass-billing-admins",
+      "23pass-billing-viewers",
       "23pass-members",
       "23pass-verify-admins",
       "23pass-verify-viewers",
       "23pass-vault-admins",
       "23pass-vault-viewers",
+      "23pass-aml-admins",
+      "23pass-aml-viewers",
     ])
-    error_message = "All 9 exact RBAC Okta groups (23pass-owners .. 23pass-vault-viewers) must be created."
+    error_message = "All 15 canonical RBAC Okta groups (23pass-owners .. 23pass-aml-viewers) must be created."
   }
 
   assert {
