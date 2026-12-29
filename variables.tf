@@ -5,7 +5,7 @@
 variable "enable_okta_sso" {
   type        = bool
   default     = true
-  description = "Deploy Okta Enterprise Dashboard SSO (OIDC or SAML 2.0), optional 9 RBAC groups, and optional 23Verify/23Vault bookmark tiles."
+  description = "Deploy Okta Enterprise Dashboard SSO (OIDC or SAML 2.0), optional 15 RBAC groups, and optional 23Verify/23Vault bookmark tiles."
 }
 
 variable "enable_okta_oidc_idp" {
@@ -69,7 +69,7 @@ variable "sso_hide_from_end_users" {
 variable "sso_create_rbac_groups" {
   type        = bool
   default     = true
-  description = "Create all 9 standard 23Pass, 23Verify, and 23Vault RBAC Okta groups and assign them to the SSO app."
+  description = "Create all 15 canonical 23Pass, 23Verify, and 23Vault RBAC Okta groups and assign them to the SSO app."
 }
 
 variable "sso_additional_group_ids" {
